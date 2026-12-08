@@ -9,21 +9,12 @@
  */
 package org.openmrs.web.xss;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
 import org.owasp.encoder.Encode;
 
 public class XSSUtil {
-
-	/**
-	 * The entities {@link Encode#forHtmlContent(String)} produces for {@code <}, {@code >} and
-	 * {@code &}
-	 */
-	private static final Pattern FILTER_ENTITIES = Pattern.compile("&(lt|gt|amp);");
 
 	public static String sanitize(HttpServletRequest request, String name, String value) {
 		String queryString = request.getQueryString();
@@ -53,19 +44,7 @@ public class XSSUtil {
 	}
 
 	private static String unescapeFilterEntities(String value) {
-		if (value == null || value.indexOf('&') < 0) {
-			return value;
-		}
-
 		// a single pass, so that "&amp;lt;" becomes "&lt;" (one level) and not "<"
-		Matcher matcher = FILTER_ENTITIES.matcher(value);
-		StringBuffer sb = new StringBuffer(value.length());
-		while (matcher.find()) {
-			String entity = matcher.group(1);
-			String replacement = "lt".equals(entity) ? "<" : "gt".equals(entity) ? ">" : "&";
-			matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
-		}
-		matcher.appendTail(sb);
-		return sb.toString();
+		return StringUtils.replaceEach(value, new String[] { "&lt;", "&gt;", "&amp;" }, new String[] { "<", ">", "&" });
 	}
 }

@@ -61,7 +61,7 @@ public class XSSRequestWrapper extends HttpServletRequestWrapper {
 		
 		return new ServletInputStream() {
 			
-			private final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(sanitizedBody.getBytes());
+			private final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(sanitizedBody.getBytes(StandardCharsets.UTF_8));
 			
 			@Override
 			public int read() throws IOException {

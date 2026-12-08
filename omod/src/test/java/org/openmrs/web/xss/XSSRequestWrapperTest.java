@@ -66,6 +66,16 @@ public class XSSRequestWrapperTest {
 	}
 
 	@Test
+	public void getInputStream_shouldReturnTheBodyAsUtf8() throws Exception {
+		// the body is read as UTF-8, so it must be written back as UTF-8 whatever the platform's default charset is
+		String body = "{\"value\":\"Fièvre &gt; 3 jours, enfant de 2 ans – Ɛ\"}";
+		MockHttpServletRequest request = new MockHttpServletRequest("POST", "/ws/rest/v1/obs/abc");
+		request.setContent(body.getBytes(StandardCharsets.UTF_8));
+		String filtered = IOUtils.toString(new XSSRequestWrapper(request).getInputStream(), StandardCharsets.UTF_8.name());
+		assertEquals(body, filtered);
+	}
+
+	@Test
 	public void multipartGetParameter_shouldNotDoubleEncodeAValuePostedBackUnchanged() {
 		MockHttpServletRequest request = new MockHttpServletRequest("POST", "/test");
 		request.addParameter("note", ENCODED);
