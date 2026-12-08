@@ -18,7 +18,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletRequestWrapper;
 
 import org.apache.commons.io.IOUtils;
-import org.owasp.encoder.Encode;
 
 public class XSSRequestWrapper extends HttpServletRequestWrapper {
 	
@@ -58,11 +57,11 @@ public class XSSRequestWrapper extends HttpServletRequestWrapper {
 	public ServletInputStream getInputStream() throws IOException {
 		
 		String requestBody = IOUtils.toString(super.getInputStream(), StandardCharsets.UTF_8.name());
-		String sanitizedBody = Encode.forHtmlContent(requestBody);
+		String sanitizedBody = XSSUtil.encodeRequestBody(requestBody);
 		
 		return new ServletInputStream() {
 			
-			private final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(sanitizedBody.getBytes());
+			private final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(sanitizedBody.getBytes(StandardCharsets.UTF_8));
 			
 			@Override
 			public int read() throws IOException {

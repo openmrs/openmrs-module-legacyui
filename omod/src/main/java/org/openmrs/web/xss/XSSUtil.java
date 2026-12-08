@@ -25,4 +25,29 @@ public class XSSUtil {
 		
 		return Encode.forHtmlContent(value);
 	}
+
+	/**
+	 * HTML-encodes a request body without encoding it a second time when it is already encoded.
+	 * <p>
+	 * Values saved through this filter are stored encoded, and REST clients can post such a value back
+	 * unchanged. Reversing one level of the entities this filter produces before encoding keeps such a
+	 * value at one level of encoding ({@code a &lt; b} stays {@code a &lt; b}) instead of turning it into
+	 * {@code a &amp;lt; b}. Raw input is encoded as before. Other entities, such as {@code &quot;}, are
+	 * left as they are, so a JSON body stays valid.
+	 * <p>
+	 * Request parameters are not handled this way, see {@link #sanitize}: code that receives XML as a
+	 * parameter (e.g. the address template and HTML form admin pages) unescapes it exactly once, which
+	 * only gives back the submitted XML if the filter always adds one level of encoding.
+	 *
+	 * @param value the request body
+	 * @return the body with {@code <}, {@code >} and {@code &} encoded once
+	 */
+	public static String encodeRequestBody(String value) {
+		return Encode.forHtmlContent(unescapeFilterEntities(value));
+	}
+
+	private static String unescapeFilterEntities(String value) {
+		// a single pass, so that "&amp;lt;" becomes "&lt;" (one level) and not "<"
+		return StringUtils.replaceEach(value, new String[] { "&lt;", "&gt;", "&amp;" }, new String[] { "<", ">", "&" });
+	}
 }
