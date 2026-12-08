@@ -26,6 +26,8 @@ public class XSSRequestWrapperTest {
 
 	private static final String ENCODED = "BP &gt; 140 &amp; HR &lt; 60";
 
+	private static final String DOUBLE_ENCODED = "BP &amp;gt; 140 &amp;amp; HR &amp;lt; 60";
+
 	@Test
 	public void getParameter_shouldEncodeRawTextOnce() {
 		MockHttpServletRequest request = new MockHttpServletRequest("POST", "/test");
@@ -34,17 +36,19 @@ public class XSSRequestWrapperTest {
 	}
 
 	@Test
-	public void getParameter_shouldNotDoubleEncodeAValuePostedBackUnchanged() {
+	public void getParameter_shouldEncodeAnAlreadyEncodedValueAgain() {
+		// parameters keep the old behavior: code that receives XML as a parameter (e.g. the htmlformentry admin page)
+		// unescapes it exactly once
 		MockHttpServletRequest request = new MockHttpServletRequest("POST", "/test");
 		request.addParameter("note", ENCODED);
-		assertEquals(ENCODED, new XSSRequestWrapper(request).getParameter("note"));
+		assertEquals(DOUBLE_ENCODED, new XSSRequestWrapper(request).getParameter("note"));
 	}
 
 	@Test
-	public void getParameterValues_shouldNotDoubleEncodeAValuePostedBackUnchanged() {
+	public void getParameterValues_shouldEncodeEachValueOnceMore() {
 		MockHttpServletRequest request = new MockHttpServletRequest("POST", "/test");
 		request.addParameter("note", ENCODED, "a < b");
-		assertArrayEquals(new String[] { ENCODED, "a &lt; b" }, new XSSRequestWrapper(request).getParameterValues("note"));
+		assertArrayEquals(new String[] { DOUBLE_ENCODED, "a &lt; b" }, new XSSRequestWrapper(request).getParameterValues("note"));
 	}
 
 	@Test
@@ -76,15 +80,15 @@ public class XSSRequestWrapperTest {
 	}
 
 	@Test
-	public void multipartGetParameter_shouldNotDoubleEncodeAValuePostedBackUnchanged() {
+	public void multipartGetParameter_shouldEncodeAnAlreadyEncodedValueAgain() {
 		MockHttpServletRequest request = new MockHttpServletRequest("POST", "/test");
 		request.addParameter("note", ENCODED);
 		request.addParameter("other", "a < b");
 		XSSMultipartRequestWrapper wrapper = new XSSMultipartRequestWrapper(
 		        new DefaultMultipartHttpServletRequest(request, new LinkedMultiValueMap<String, MultipartFile>(),
 		                new HashMap<String, String[]>(), new HashMap<String, String>()));
-		assertEquals(ENCODED, wrapper.getParameter("note"));
+		assertEquals(DOUBLE_ENCODED, wrapper.getParameter("note"));
 		assertEquals("a &lt; b", wrapper.getParameter("other"));
-		assertArrayEquals(new String[] { ENCODED }, wrapper.getParameterValues("note"));
+		assertArrayEquals(new String[] { DOUBLE_ENCODED }, wrapper.getParameterValues("note"));
 	}
 }

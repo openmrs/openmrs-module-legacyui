@@ -15,31 +15,34 @@ import org.apache.commons.lang3.StringUtils;
 import org.owasp.encoder.Encode;
 
 public class XSSUtil {
-
+	
 	public static String sanitize(HttpServletRequest request, String name, String value) {
 		String queryString = request.getQueryString();
 		if (StringUtils.isNotBlank(queryString)
 		        && (queryString.contains("&" + name + "=") || queryString.contains("?" + name + "="))) {
 			return Encode.forUri(value);
 		}
-
-		return encodeForHtmlContent(value);
+		
+		return Encode.forHtmlContent(value);
 	}
 
 	/**
-	 * HTML-encodes the given text without encoding it a second time when it is already encoded.
+	 * HTML-encodes a request body without encoding it a second time when it is already encoded.
 	 * <p>
-	 * Values saved through this filter are stored encoded, and clients such as REST clients or forms
-	 * that load a saved value can post that encoded value back. Reversing one level of the entities
-	 * this filter produces before encoding keeps such a value at one level of encoding (
-	 * {@code a &lt; b} stays {@code a &lt; b}) instead of turning it into {@code a &amp;lt; b}. Raw
-	 * input is encoded as before. Other entities, such as {@code &quot;}, are left as they are, so a
-	 * JSON request body stays valid.
+	 * Values saved through this filter are stored encoded, and REST clients can post such a value back
+	 * unchanged. Reversing one level of the entities this filter produces before encoding keeps such a
+	 * value at one level of encoding ({@code a &lt; b} stays {@code a &lt; b}) instead of turning it into
+	 * {@code a &amp;lt; b}. Raw input is encoded as before. Other entities, such as {@code &quot;}, are
+	 * left as they are, so a JSON body stays valid.
+	 * <p>
+	 * Request parameters are not handled this way, see {@link #sanitize}: code that receives XML as a
+	 * parameter (e.g. the address template and HTML form admin pages) unescapes it exactly once, which
+	 * only gives back the submitted XML if the filter always adds one level of encoding.
 	 *
-	 * @param value the text to encode
-	 * @return the text with {@code <}, {@code >} and {@code &} encoded once
+	 * @param value the request body
+	 * @return the body with {@code <}, {@code >} and {@code &} encoded once
 	 */
-	public static String encodeForHtmlContent(String value) {
+	public static String encodeRequestBody(String value) {
 		return Encode.forHtmlContent(unescapeFilterEntities(value));
 	}
 

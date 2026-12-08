@@ -57,7 +57,7 @@ public class XSSRequestWrapper extends HttpServletRequestWrapper {
 	public ServletInputStream getInputStream() throws IOException {
 		
 		String requestBody = IOUtils.toString(super.getInputStream(), StandardCharsets.UTF_8.name());
-		String sanitizedBody = XSSUtil.encodeForHtmlContent(requestBody);
+		String sanitizedBody = XSSUtil.encodeRequestBody(requestBody);
 		
 		return new ServletInputStream() {
 			
