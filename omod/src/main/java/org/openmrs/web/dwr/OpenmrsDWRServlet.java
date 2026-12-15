@@ -24,6 +24,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.commons.collections.iterators.IteratorEnumeration;
 import org.apache.commons.lang3.StringUtils;
+import org.openmrs.contrib.dwr.extend.AccessControl;
 import org.openmrs.contrib.dwr.servlet.DwrServlet;
 import org.openmrs.util.OpenmrsClassLoader;
 
@@ -44,6 +45,7 @@ public class OpenmrsDWRServlet extends DwrServlet {
 		conf.setInitParameter("debug", "false");
 		conf.setInitParameter("crossDomainSessionSecurity", "false");
 		conf.setInitParameter("config-modules", "/WEB-INF/dwr-modules.xml");
+		conf.setInitParameter(AccessControl.class.getName(), RequirePrivilegeAccessControl.class.getName());
 		
 		super.init(conf);
 	}

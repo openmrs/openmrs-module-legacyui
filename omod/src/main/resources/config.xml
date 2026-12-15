@@ -333,30 +333,6 @@
 		<servlet-class>org.openmrs.web.dwr.OpenmrsDWRServlet</servlet-class>
 	</servlet>
 	
-	<!--
-		DWR authorization. Must run before dwrFilter so the rewrite/forward to the
-		DWR servlet does not happen for unauthorized callers. Mapped to all three
-		entry points: the public /dwr/* and /ms/call/plaincall/* aliases AND the
-		rewrite-target /ms/legacyui/dwr-invoker/* path, so a caller cannot bypass
-		authorization by going directly to the module servlet.
-	-->
-	<filter>
-		<filter-name>dwrAuthorizationFilter</filter-name>
-		<filter-class>org.openmrs.web.security.DwrAuthorizationFilter</filter-class>
-	</filter>
-	<filter-mapping>
-		<filter-name>dwrAuthorizationFilter</filter-name>
-		<url-pattern>/dwr/*</url-pattern>
-	</filter-mapping>
-	<filter-mapping>
-		<filter-name>dwrAuthorizationFilter</filter-name>
-		<url-pattern>/ms/call/plaincall/*</url-pattern>
-	</filter-mapping>
-	<filter-mapping>
-		<filter-name>dwrAuthorizationFilter</filter-name>
-		<url-pattern>/ms/legacyui/dwr-invoker/*</url-pattern>
-	</filter-mapping>
-
 	<filter>
 		<filter-name>dwrFilter</filter-name>
 		<filter-class>org.openmrs.web.dwr.DwrFilter</filter-class>

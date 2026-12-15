@@ -20,9 +20,9 @@ import java.lang.annotation.Target;
  * invoke a DWR-exposed method. The annotation is the request-boundary counterpart to the
  * {@code <openmrs:require>} JSP tag and is enforced by
  * {@link AuthorizationHandlerInterceptor} for Spring controllers and by
- * {@code DwrAuthorizationFilter} for DWR endpoints. Both enforcers reject requests <em>before</em>
- * any controller code, view, or service method runs - in particular, before a Hibernate session
- * loads any entity, which closes the dirty-entity exploitation pattern that service-layer
+ * {@link org.openmrs.web.dwr.RequirePrivilegeAccessControl} for DWR methods. Both enforcers reject
+ * requests <em>before</em> any controller code, view, or service method runs - in particular, before
+ * a Hibernate session loads any entity, which closes the dirty-entity exploitation pattern that service-layer
  * {@code @Authorized} alone cannot defend against.
  * <p>
  * Placement:
@@ -34,8 +34,7 @@ import java.lang.annotation.Target;
  * privilege the matching JSP's {@code <openmrs:require>} declares (typically the write
  * privilege).</li>
  * <li><strong>DWR-exposed methods</strong> &mdash; annotate the method on the DWR script class.
- * Methods exposed in {@code config.xml} that lack this annotation are rejected at startup by
- * {@code DwrAuthorizationFilter}.</li>
+ * DWR methods without this annotation are not checked at the DWR boundary.</li>
  * </ul>
  * <p>
  * Semantics mirror the JSP tag:
