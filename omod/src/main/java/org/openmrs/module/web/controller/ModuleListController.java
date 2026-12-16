@@ -236,21 +236,6 @@ public class ModuleListController extends SimpleFormController {
 						((OpenmrsDWRServlet) WebModuleUtil.getServlet("dwr-invoker")).reInitServlet();
 					}
 				}
-			} else {
-				ModuleUtil.checkForModuleUpdates();
-			}
-		} else if (action.equals(msa.getMessage("Module.installUpdate"))) {
-			// download and install update
-			if (!ModuleUtil.allowAdmin()) {
-				error = msa.getMessage("Module.disallowAdministration",
-				    new String[] { ModuleConstants.RUNTIMEPROPERTY_ALLOW_ADMIN });
-			}
-			Module mod = ModuleFactory.getModuleById(moduleId);
-			if (mod.getDownloadURL() != null) {
-				ModuleFactory.stopModule(mod, false, true); // stop the module with these parameters so that mandatory modules can be upgraded
-				WebModuleUtil.stopModule(mod, getServletContext());
-				Module newModule = ModuleFactory.updateModule(mod);
-				WebModuleUtil.startModule(newModule, getServletContext(), false);
 			}
 		} else { // moduleId is not empty
 			if (!ModuleUtil.allowAdmin()) {

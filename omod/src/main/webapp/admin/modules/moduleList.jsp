@@ -179,9 +179,6 @@
 					<br/>
 				</div>
 			</div>
-			<div style="float:left">
-				<form method="post"><input type="submit" value='<openmrs:message code="Module.checkForUpdates"/>'/></form>
-			</div>
 			<div style="float:right">
 				<form method="post"><input type="submit" name="action" value='<openmrs:message code="Module.startAll"/>'/></form>
 			</div>
@@ -207,7 +204,6 @@
 						<th><openmrs:message code="general.version"/></th>
 						<th><openmrs:message code="general.author"/></th>
 						<th><openmrs:message code="general.description"/></th>
-						<th></th>
 						<th></th>
 					</tr>
 				</thead>
@@ -258,17 +254,6 @@
 										width: '90%'
 									});
 								</script>
-							</c:if>
-						</td>
-						<td>
-							<c:if test="${module.downloadURL != null}">
-								${module.updateVersion}
-								<openmrs:message code="Module.updateAvailable" /> 
-								<c:if test="${allowAdmin=='true'}">
-									<input type="submit" name="action" value='<openmrs:message code="Module.installUpdate"/>'>
-									<openmrs:message code="general.or"/>
-								</c:if>
-								<a href="${module.downloadURL}"><openmrs:message code="Module.downloadUpdate"/></a>
 							</c:if>
 						</td>
 					</tr>
