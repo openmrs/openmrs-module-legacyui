@@ -107,25 +107,37 @@ public class PortletController implements Controller {
 		String portletPath = "";
 		Map<String, Object> model = null;
 		{
-			HttpSession session = request.getSession();
-			String uniqueRequestId = (String) request.getAttribute(WebConstants.INIT_REQ_UNIQUE_ID);
-			String lastRequestId = (String) session.getAttribute(WebConstants.OPENMRS_PORTLET_LAST_REQ_ID);
-			if (uniqueRequestId.equals(lastRequestId)) {
-				model = (Map<String, Object>) session.getAttribute(WebConstants.OPENMRS_PORTLET_CACHED_MODEL);
-				
-				// remove cached parameters 
-				List<String> parameterKeys = (List<String>) model.get("parameterKeys");
-				if (parameterKeys != null) {
-					for (String key : parameterKeys) {
-						model.remove(key);
+			if (distributedSessionsEnabled()) {
+				// The opt-in distributed HTTP session (openmrs-core TRUNK-6415) serializes and replicates the
+				// whole session, and the portlet model holds request-specific, non-serializable objects, so it
+				// must not be stored on the session. Build a fresh model for this portlet; it is not shared
+				// across the page's includes in this mode.
+				model = new HashMap<String, Object>();
+			} else {
+				// Cache the model on the session keyed by the top-level request id so one page render shares
+				// it across its portlet includes and heavy patient lookups run once. The session survives the
+				// dispatcher's per-include attribute cleanup, whereas a request attribute would not.
+				HttpSession session = request.getSession();
+				String uniqueRequestId = (String) request.getAttribute(WebConstants.INIT_REQ_UNIQUE_ID);
+				String lastRequestId = (String) session.getAttribute(WebConstants.OPENMRS_PORTLET_LAST_REQ_ID);
+				if (uniqueRequestId != null && uniqueRequestId.equals(lastRequestId)) {
+					model = (Map<String, Object>) session.getAttribute(WebConstants.OPENMRS_PORTLET_CACHED_MODEL);
+					// remove the previous portlet's parameters before this one adds its own
+					if (model != null) {
+						List<String> parameterKeys = (List<String>) model.get("parameterKeys");
+						if (parameterKeys != null) {
+							for (String key : parameterKeys) {
+								model.remove(key);
+							}
+						}
 					}
 				}
-			}
-			if (model == null) {
-				log.debug("creating new portlet model");
-				model = new HashMap<String, Object>();
-				session.setAttribute(WebConstants.OPENMRS_PORTLET_LAST_REQ_ID, uniqueRequestId);
-				session.setAttribute(WebConstants.OPENMRS_PORTLET_CACHED_MODEL, model);
+				if (model == null) {
+					log.debug("creating new portlet model");
+					model = new HashMap<String, Object>();
+					session.setAttribute(WebConstants.OPENMRS_PORTLET_LAST_REQ_ID, uniqueRequestId);
+					session.setAttribute(WebConstants.OPENMRS_PORTLET_CACHED_MODEL, model);
+				}
 			}
 		}
 		
@@ -424,5 +436,29 @@ public class PortletController implements Controller {
 	 */
 	protected void populateModel(HttpServletRequest request, Map<String, Object> model) {
 	}
-	
+
+	/**
+	 * Resolves the {@code session.distributed} flag the same way openmrs-core does (system property, env,
+	 * then runtime properties). Kept self-contained so this module does not compile-depend on core's
+	 * distributed-session classes, which are newer than the platform version this module targets.
+	 */
+	private boolean distributedSessionsEnabled() {
+		String value = System.getProperty("session.distributed");
+		if (value == null) {
+			value = System.getenv("session.distributed");
+		}
+		if (value == null) {
+			value = System.getenv("SESSION_DISTRIBUTED");
+		}
+		if (value == null) {
+			try {
+				value = Context.getRuntimeProperties().getProperty("session.distributed");
+			}
+			catch (Exception e) {
+				value = null;
+			}
+		}
+		return Boolean.parseBoolean(value);
+	}
+
 }
